@@ -17,12 +17,16 @@ La aplicación necesita Redis para contar visitas. En lugar de levantar cada con
 
 ## Evidencias
 
-<img width="2000" height="360" alt="1-contador-compose" src="https://github.com/user-attachments/assets/20ddb983-8d17-4791-a878-bfebe2d9edfd" />
+<img src="https://github.com/user-attachments/assets/20ddb983-8d17-4791-a878-bfebe2d9edfd" width="700" alt="Contador de visitas con Compose"/>
+
 *Figura 1. El contador de visitas aumenta en cada recarga: `web` se comunica con `redis` por el nombre del servicio.*
 
-<img width="2000" height="254" alt="2-docker-compose-ps" src="https://github.com/user-attachments/assets/1bed6d07-7b37-434c-b8e7-9ea8aa15daed" />
+<img src="https://github.com/user-attachments/assets/1bed6d07-7b37-434c-b8e7-9ea8aa15daed" width="700" alt="docker compose ps"/>
+
 *Figura 2. `docker compose ps`: `redis` en `healthy` y `web` publicado en el puerto 4000.*
 
 ## El volumen conserva los datos
 
 Se hicieron 3 visitas (contador en 1, 2 y 3), luego `docker compose down`, que elimina los contenedores y la red, y otra vez `docker compose up -d`. La siguiente visita mostró **4**: el contador no volvió a cero porque los datos de Redis están en el volumen `./data` y no en la capa de escritura del contenedor, que se borró con el `down`.
+
+En la Figura 1 el contador va en 22 porque el volumen conservó también las visitas de las pruebas anteriores, incluidas las del balanceo con Traefik.
