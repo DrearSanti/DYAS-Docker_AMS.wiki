@@ -15,16 +15,20 @@ Responsable: Mateo
 
 ## Evidencias: 3 réplicas distintas atendiendo
 
-<img width="2000" height="360" alt="1-hostname-db979732e5eb" src="https://github.com/user-attachments/assets/f12ecdc3-616e-40fa-be3d-fb4f22647cfc" />
+<img src="https://github.com/user-attachments/assets/f12ecdc3-616e-40fa-be3d-fb4f22647cfc" width="700" alt="Hostname db979732e5eb"/>
+
 *Figura 1. Petición atendida por `db979732e5eb` (friendlyhello-web-5).*
 
-<img width="2000" height="360" alt="2-hostname-b20c35f72b6a" src="https://github.com/user-attachments/assets/cf5c48cb-4f6f-453f-87ce-4ab99fd7f7b8" />
+<img src="https://github.com/user-attachments/assets/cf5c48cb-4f6f-453f-87ce-4ab99fd7f7b8" width="700" alt="Hostname b20c35f72b6a"/>
+
 *Figura 2. La siguiente recarga la atiende `b20c35f72b6a` (friendlyhello-web-2).*
 
-<img width="2000" height="360" alt="3-hostname-8bad5ea1007e" src="https://github.com/user-attachments/assets/45d90937-08de-4b07-a15b-8f22e75eea10" />
+<img src="https://github.com/user-attachments/assets/45d90937-08de-4b07-a15b-8f22e75eea10" width="700" alt="Hostname 8bad5ea1007e"/>
+
 *Figura 3. Otra recarga, atendida por `8bad5ea1007e` (friendlyhello-web-4).*
 
-<img width="2000" height="614" alt="4-docker-ps" src="https://github.com/user-attachments/assets/d8c57260-dd44-4c12-9d93-fba1e8a636e7" />
+<img src="https://github.com/user-attachments/assets/d8c57260-dd44-4c12-9d93-fba1e8a636e7" width="700" alt="docker ps con 5 réplicas"/>
+
 *Figura 4. `docker ps`: las 5 réplicas en `healthy`. El hostname que muestra la página es el `CONTAINER ID` de cada réplica.*
 
 | Hostname en la página | Contenedor |
@@ -34,7 +38,9 @@ Responsable: Mateo
 | `8bad5ea1007e` | friendlyhello-web-4 |
 
 El contador siguió aumentando entre réplicas (17, 18 y 21) porque las 5 comparten el mismo Redis.
-<img width="2000" height="900" alt="5-dashboard-traefik" src="https://github.com/user-attachments/assets/eef83898-28e3-440a-98b2-8e6f540f7b81" />
+
+<img src="https://github.com/user-attachments/assets/eef83898-28e3-440a-98b2-8e6f540f7b81" width="700" alt="Dashboard de Traefik"/>
+
 *Figura 5. Dashboard de Traefik (http://localhost:8080): el servicio `web@docker` es un `loadbalancer` con 5 servidores.*
 
 ## Observaciones
