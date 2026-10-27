@@ -24,8 +24,11 @@ La regla es poner arriba lo que cambia poco (imagen base, dependencias) y abajo 
 
 Responsable: Mateo
 
-_(Pendiente)_
+Las 5 réplicas protegen contra la falla de **un proceso**, no contra la falla de **la máquina**. En el paso 6, si una réplica de `web` se cae, Traefik deja de enviarle tráfico (solo usa réplicas `healthy`) y las otras 4 siguen atendiendo. Pero las 5 réplicas, Traefik y Redis corren en el mismo equipo y el mismo Docker Desktop: si se apaga el portátil, se reinicia Docker o se llena el disco, caen todas a la vez.
 
+Además hay dos puntos únicos de falla aunque la máquina siga encendida: **Traefik** es un solo contenedor (si falla, nadie recibe tráfico aunque las 5 réplicas estén sanas) y **Redis** también (si falla, las 5 réplicas pierden el contador al mismo tiempo, porque todas dependen de él).
+
+Escalar en una sola máquina sí sirve para repartir carga y para reemplazar una réplica sin cortar el servicio, pero la alta disponibilidad exige **redundancia en hardware independiente**: réplicas repartidas en varios nodos con un orquestador (como Kubernetes) que las reprograme si un nodo cae, un balanceador también redundante y una base de datos replicada. En nuestro proyecto pasaría lo mismo: varias instancias de la aplicación Spring Boot en un solo servidor no evitan que una caída del servidor o de su base de datos deje el sistema fuera de servicio.
 ## 4. ¿Qué riesgos de seguridad tiene una imagen que corre como `root` o que incluye herramientas de compilación?
 
 Responsable: Antonio
