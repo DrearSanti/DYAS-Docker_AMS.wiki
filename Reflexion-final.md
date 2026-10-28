@@ -29,8 +29,19 @@ Las 5 réplicas protegen contra la falla de **un proceso**, no contra la falla d
 Además hay dos puntos únicos de falla aunque la máquina siga encendida: **Traefik** es un solo contenedor (si falla, nadie recibe tráfico aunque las 5 réplicas estén sanas) y **Redis** también (si falla, las 5 réplicas pierden el contador al mismo tiempo, porque todas dependen de él).
 
 Escalar en una sola máquina sí sirve para repartir carga y para reemplazar una réplica sin cortar el servicio, pero la alta disponibilidad exige **redundancia en hardware independiente**: réplicas repartidas en varios nodos con un orquestador (como Kubernetes) que las reprograme si un nodo cae, un balanceador también redundante y una base de datos replicada. En nuestro proyecto pasaría lo mismo: varias instancias de la aplicación Spring Boot en un solo servidor no evitan que una caída del servidor o de su base de datos deje el sistema fuera de servicio.
+
 ## 4. ¿Qué riesgos de seguridad tiene una imagen que corre como `root` o que incluye herramientas de compilación?
 
 Responsable: Antonio
 
-_(Pendiente)_
+**Correr como `root`.** Si el proceso del contenedor corre como `root` y un atacante logra ejecutar código a través de la aplicación (por ejemplo, con una vulnerabilidad del servidor web), obtiene todos los privilegios dentro del contenedor: puede instalar herramientas, modificar los archivos de la aplicación, leer cualquier secreto montado y preparar el siguiente ataque. Además, el aislamiento de un contenedor no es tan fuerte como el de una máquina virtual: comparte el kernel con el equipo anfitrión. Si existe una vulnerabilidad de escape del contenedor o una configuración descuidada (montar el `docker.sock`, un volumen del anfitrión o correr con `--privileged`), ser `root` dentro del contenedor puede terminar siendo `root` en la máquina. Con un usuario sin privilegios, el mismo ataque queda limitado a lo que ese usuario puede hacer.
+
+**Incluir herramientas de compilación.** Un JDK, Maven, `gcc` o `pip` en la imagen final no hacen falta para ejecutar la aplicación, pero sí le sirven a un atacante: puede compilar o descargar código dentro del contenedor y tiene más programas que explotar. Cada paquete extra suma vulnerabilidades conocidas que hay que vigilar y parchar, y hace la imagen más pesada. Si además queda el código fuente o el repositorio local de dependencias, se filtra información de la aplicación y, a veces, credenciales que quedaron en archivos de configuración.
+
+**En nuestro proyecto.** El Dockerfile de Pet Finder (ver [Proyecto](Proyecto)) ataca los dos riesgos:
+
+- La imagen final corre como `app` (uid 999), no como `root`: lo comprobamos con `docker exec pf id`. Por eso la aplicación escucha en el puerto 8080, ya que un usuario sin privilegios no puede abrir puertos menores a 1024.
+- Es *multi-stage*: Maven, el JDK y el código fuente se quedan en la etapa `build`, y la imagen final solo tiene el JRE y el `.jar` (179 MB de contenido).
+- El escaneo con Trivy (ver [Seguridad](Seguridad)) dio **0 hallazgos en el sistema base**, lo que muestra el efecto de una imagen final mínima. Los 14 hallazgos estaban en las librerías de la propia aplicación (Tomcat y Jackson) y los corregimos subiendo sus versiones.
+
+Ese último punto deja una lección: ni correr sin `root` ni usar *multi-stage* protegen contra una vulnerabilidad en las dependencias de la aplicación. Tomcat recibe todas las peticiones HTTP, y con 4 hallazgos críticos era el mayor riesgo de la imagen aunque no corriera como `root`. Por eso las dos prácticas se complementan con escanear la imagen y mantener las dependencias al día. Correr sin privilegios no evita el ataque, pero limita el daño que puede hacer.

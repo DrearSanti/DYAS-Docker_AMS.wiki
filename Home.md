@@ -29,6 +29,7 @@ Construir imágenes propias aplicando las prácticas que exige una imagen para p
 - [Balanceo de carga](Balanceo-de-carga): 5 réplicas detrás de Traefik y dashboard.
 - [Registro](Registro): imagen publicada en Docker Hub (y GHCR) y ejercicios de la Parte 3.
 - [Proyecto](Proyecto): Dockerfile multi-stage de la aplicación Spring Boot del equipo.
+- [Seguridad](Seguridad): escaneo de la imagen del proyecto con Trivy, corrección de los hallazgos y SBOM.
 - [Reflexión final](Reflexion-final): respuestas a las cuatro preguntas del taller.
 
 ## Estructura del repositorio
